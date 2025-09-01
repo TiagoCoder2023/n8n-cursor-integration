@@ -21,7 +21,7 @@ Este projeto demonstra como integrar a API do Cursor no n8n, permitindo que voc√
 ### 1. Clone ou baixe este projeto
 
 ```bash
-git clone https://github.com/VG/n8n-cursor-integration.git
+git clone https://github.com/TiagoCoder2023/n8n-cursor-integration.git
 cd n8n-cursor-integration
 ```
 
