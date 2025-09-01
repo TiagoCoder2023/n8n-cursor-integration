@@ -1,0 +1,186 @@
+{
+  "name": "Exemplo de Workflow com Cursor API",
+  "nodes": [
+    {
+      "parameters": {
+        "message": "Olá! Como você pode me ajudar com desenvolvimento de software hoje?",
+        "additionalOptions": {
+          "temperature": 0.7,
+          "maxTokens": 500
+        }
+      },
+      "id": "cursor-chat-1",
+      "name": "Chat com Cursor",
+      "type": "cursor",
+      "typeVersion": 1,
+      "position": [240, 300],
+      "credentials": {
+        "cursorApi": {
+          "id": "cursor-api-credentials",
+          "name": "Cursor API Credentials"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "codeDescription": "Crie uma função JavaScript que valida um email usando regex",
+        "programmingLanguage": "javascript",
+        "additionalOptions": {
+          "temperature": 0.3,
+          "maxTokens": 800
+        }
+      },
+      "id": "cursor-code-gen-1",
+      "name": "Gerar Código",
+      "type": "cursor",
+      "typeVersion": 1,
+      "position": [460, 300],
+      "credentials": {
+        "cursorApi": {
+          "id": "cursor-api-credentials",
+          "name": "Cursor API Credentials"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "codeToReview": "function validateEmail(email) {\n  return /^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email);\n}",
+        "additionalOptions": {
+          "temperature": 0.2,
+          "maxTokens": 600
+        }
+      },
+      "id": "cursor-review-1",
+      "name": "Revisar Código",
+      "type": "cursor",
+      "typeVersion": 1,
+      "position": [680, 300],
+      "credentials": {
+        "cursorApi": {
+          "id": "cursor-api-credentials",
+          "name": "Cursor API Credentials"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "string": [
+            {
+              "value1": "={{$json.response}}",
+              "operation": "isNotEmpty"
+            }
+          ]
+        }
+      },
+      "id": "if-response-1",
+      "name": "Se Resposta Recebida",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [900, 300]
+    },
+    {
+      "parameters": {
+        "message": "Resposta recebida com sucesso: {{$json.response}}",
+        "additionalFields": {}
+      },
+      "id": "slack-notify-1",
+      "name": "Notificar no Slack",
+      "type": "n8n-nodes-base.slack",
+      "typeVersion": 2.1,
+      "position": [1120, 200],
+      "credentials": {
+        "slackApi": {
+          "id": "slack-credentials",
+          "name": "Slack API"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "message": "Erro ao processar: {{$json.error}}",
+        "additionalFields": {}
+      },
+      "id": "slack-error-1",
+      "name": "Notificar Erro",
+      "type": "n8n-nodes-base.slack",
+      "typeVersion": 2.1,
+      "position": [1120, 400],
+      "credentials": {
+        "slackApi": {
+          "id": "slack-credentials",
+          "name": "Slack API"
+        }
+      }
+    }
+  ],
+  "connections": {
+    "cursor-chat-1": {
+      "main": [
+        [
+          {
+            "node": "cursor-code-gen-1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "cursor-code-gen-1": {
+      "main": [
+        [
+          {
+            "node": "cursor-review-1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "cursor-review-1": {
+      "main": [
+        [
+          {
+            "node": "if-response-1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "if-response-1": {
+      "main": [
+        [
+          {
+            "node": "slack-notify-1",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "slack-error-1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "pinData": {},
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "staticData": null,
+  "tags": [
+    {
+      "createdAt": "2024-01-01T00:00:00.000Z",
+      "updatedAt": "2024-01-01T00:00:00.000Z",
+      "id": "cursor-integration",
+      "name": "Cursor Integration"
+    }
+  ],
+  "triggerCount": 0,
+  "updatedAt": "2024-01-01T00:00:00.000Z",
+  "versionId": "1"
+}
